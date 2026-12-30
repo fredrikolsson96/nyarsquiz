@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Nyårsquiz 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="25 frågor om allt som gick viralt 2026. Gå med på telefonen.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff6fae">
+<meta property="og:title" content="Nyårsquiz 2026">
+<meta property="og:description" content="25 frågor om allt som gick viralt i år. Gå med på telefonen.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪩%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="bar" hidden></div>
+<div id="net" role="status" hidden>Tappade kontakten. Försöker igen …</div>
+<dialog id="dlg"></dialog>
+<canvas id="konfetti" aria-hidden="true"></canvas>
+<audio id="ljud" preload="auto"></audio>
+<script src="vendor/mqtt.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -217,7 +217,7 @@ function media(m) {
   if (m.k === 'img') return el('div', { class: 'media' }, el('img', { src: m.src, alt: m.alt }));
   if (m.k === 'video') {
     const p = new URLSearchParams({ autoplay: 1, mute: isHost() ? 0 : 1, playsinline: 1, rel: 0, ...(m.s ? { start: m.s } : {}) });
-    return el('div', { class: 'media' }, el('iframe', { src: `https://www.youtube-nocookie.com/embed/${m.id}?${p}`, title: 'Videoklipp', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }));
+    return el('div', { class: 'media' + (m.hojd ? ' hojd' : '') }, el('iframe', { src: `https://www.youtube-nocookie.com/embed/${m.id}?${p}`, title: 'Videoklipp', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }));
   }
   return el('div', { class: 'skiva' }, el('div', { class: 'vinyl' }), el('div', {},
     el('p', {}, isHost() ? 'Höj volymen!' : 'Lyssna – den spelas på värdens telefon.'),

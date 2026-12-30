@@ -48,6 +48,7 @@ label{font-weight:800;display:block}
 .media{border-radius:20px;overflow:hidden;background:#000;position:relative}
 .media img{display:block;width:100%;max-height:42dvh;object-fit:cover;object-position:50% 25%}
 .media iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.media.hojd iframe{width:auto;max-width:100%;height:min(66dvh,620px);aspect-ratio:9/16;margin:0 auto}
 .kredd{font-size:13px;opacity:.85;margin-top:-10px}.kredd a{color:inherit}
 .skiva{display:flex;align-items:center;gap:16px;background:#00000026;border-radius:20px;padding:14px}
 .vinyl{flex:none;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,var(--fg) 0 7%,var(--gul) 7.5% 30%,#111 31% 45%,#2b2b2b 46% 48%,#111 49% 62%,#2b2b2b 63% 65%,#111 66%);position:relative}

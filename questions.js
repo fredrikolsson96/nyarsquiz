@@ -2,7 +2,7 @@
 const PRE = 'https://audio-ssl.itunes.apple.com/itunes-assets/';
 window.QUIZ = [
   {
-    t: 'Internet gick sönder', sub: 'Klippen, djuren och bråken alla pratade om', bg: '#d6243b', fg: '#ffffff',
+    t: 'Internet gick sönder', sub: 'Klippen och djuren alla pratade om', bg: '#d6243b', fg: '#ffffff',
     q: [
       { q: 'McDonald’s högste chef provsmakade kedjans nya burgare Big Arch i ett klipp. Varför blev han utskrattad?',
         o: ['Han höll burgaren upp och ner', 'Han tog en pytteliten tugga', 'En påse från Burger King låg i bakgrunden', 'Han åt med kniv och gaffel'], a: 1,
@@ -24,10 +24,10 @@ window.QUIZ = [
         o: ['Pensionärer från Florida', 'Pratande frukter', 'Romerska kejsare', 'Katter i badkläder'], a: 1, 
         f: 'Fruit Love Island fick över 30 miljoner visningar. Zara Larsson skrev att hon inte hann ses – hon måste kolla hur det gick för Choclatina och Strawberto.',
         r: { k: 'video', id: 'vVBfhUWGZgg', s: 0 } },
-      { q: 'En mekanisk fågel som den här startade årets fånigaste kändisbråk. Vilken stjärna rasade när hon inte fick köpa den?',
-        o: ['Katy Perry', 'Cher', 'Gwyneth Paltrow', 'Kelly Clarkson'], a: 3, 
-        f: 'Fågeln Molly satt i en butik i Brooklyn, skyltad med 15 000 dollar. Den var aldrig till salu, sa butiken – och satte sedan priset till 15 miljoner.',
-        m: { k: 'video', id: '1nPBbF1h-9Q', s: 6 } },
+      { q: 'I maj träffade påven Leo en grupp skolbarn i Vatikanen. Vad fick de honom att göra?',
+        o: ['Dansa macarena', 'Åka elsparkcykel', '”Six seven”-gesten', 'Rappa Fader vår'], a: 2,
+        f: 'Klippet sågs över 30 miljoner gånger på TikTok. I juni gjorde han om det, i Spanien.',
+        r: { k: 'video', id: 'Vi-zUeRJuE4', hojd: true } },
     ],
   },
   {
@@ -71,6 +71,10 @@ window.QUIZ = [
       { q: '”Vad är klövfru?” var en av årets mest trendande frågor på Google i Sverige. Så, vad gör en klövfru?',
         o: ['Ger grisar pedikyr', 'Dömer i hästhoppning', 'Lagar gamla träskor', 'Vaktar renar på natten'], a: 0, 
         f: 'Yrket blev känt genom Iki Gonzalez Magnusson i Robinson, som reser runt och sköter klövarna på framför allt minigrisar.' },
+      { q: 'Ett svensexegäng på Smögen sjöng och gungade så hårt att båten sjönk. Vilken låt sjöng de?',
+        o: ['My Heart Will Go On', 'Sommartider', 'Kuk i hatt', 'Öppna landskap'], a: 2,
+        f: 'Mannen bakom låten, Per Andersson, satt i en båt intill och såg allt. Ingen skadades, och bruden hörde av sig och bjöd honom på bröllopet.',
+        r: { k: 'video', id: 'djm1S7FDS4Y', hojd: true } },
       { q: 'Tre av orden står på Nyordslistan 2026. Vilket är påhittat?',
         o: ['Helveteslarv', 'Mysskuld', 'Kajbalkong', 'Swag-gap'], a: 1,
         f: 'Helveteslarv: ekprocessionsspinnarens larv. Kajbalkong: flytande trädäck vid en kaj. Swag-gap: när den ena i ett par har mycket mer utstrålning än den andra.' },

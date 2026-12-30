@@ -247,7 +247,7 @@ function hem(msg) {
   visa(ballonger('2026'),
     el('div', { class: 'hem' },
       el('h1', {}, 'Nyårsquiz'),
-      el('p', {}, '25 frågor om allt som gick viralt i år.'),
+      el('p', {}, `${QS.length} frågor om allt som gick viralt i år.`),
       el('p', { style: 'font-weight:800' }, kvarAvÅret()),
       msg && el('p', { class: 'kort', role: 'alert' }, msg)),
     el('div', { class: 'mitt', style: 'justify-content:flex-end;gap:10px' },

@@ -44,10 +44,6 @@ label{font-weight:800;display:block}
 
 .topp{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:800}
 .topp .meny{margin-left:auto;background:none;min-width:44px;min-height:44px;padding:0;font-size:26px;line-height:1}
-.tid{flex:1;height:12px;border-radius:9px;background:#00000030;overflow:hidden}
-.tid i{display:block;height:100%;width:100%;background:currentColor;border-radius:9px;transform-origin:left}
-.sek-kvar{min-width:1.6em;text-align:right;font:400 24px/1 var(--disp)}
-.sek-kvar.brått{animation:puls .5s infinite alternate}@keyframes puls{to{transform:scale(1.25)}}
 
 .media{border-radius:20px;overflow:hidden;background:#000;position:relative}
 .media img{display:block;width:100%;max-height:42dvh;object-fit:cover;object-position:50% 25%}

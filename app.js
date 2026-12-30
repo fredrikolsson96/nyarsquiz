@@ -17,7 +17,7 @@ const AVATARS = ['🐧', '🐒', '🐺', '🍓', '🐷', '🐦', '🍔', '🕶�
 const TEST_LJUD = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/97/8e/ec/978eec43-6868-f145-ed28-4954a2fcc910/mzaf_3296480143915304682.plus.aac.p.m4a'; // ABBA – Happy New Year
 
 const ROUNDS = window.QUIZ;
-const QS = ROUNDS.flatMap((r, ri) => r.q.map((q, k) => ({ d: 25, ...q, ri, first: k === 0 })));
+const QS = ROUNDS.flatMap((r, ri) => r.q.map((q, k) => ({ ...q, ri, first: k === 0 })));
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app'), bar = $('#bar'), dlg = $('#dlg'), ljud = $('#ljud');
@@ -51,14 +51,13 @@ let room = null;      // rumskod
 let S = null;         // spelets läge
 let P = {};           // spelare per id
 let my = null;        // { g, ans } mina svar, eller null om jag inte spelar
-let qStart = 0;       // när den här telefonen visade frågan
 let net = null, netOk = false, joinedAt = 0;
 const isHost = () => !!S && S.host === me.id;
 const players = () => Object.values(P).filter((p) => !(S?.x || []).includes(p.id));
 
 function save() {
   store.set('me', me);
-  store.set('spel', room ? { room, S, my, qStart, at: Date.now() } : null);
+  store.set('spel', room ? { room, S, my, at: Date.now() } : null);
 }
 
 /* ---------- Nät ---------- */
@@ -75,7 +74,7 @@ function connect(code) {
     });
     c.on('close', status);
     c.on('error', () => {});
-    c.on('message', (t, p, k) => { if (net === self) onMsg(t.slice(base.length), p.toString(), k.retain); });
+    c.on('message', (t, p) => { if (net === self) onMsg(t.slice(base.length), p.toString()); });
     subs.push([c, v5]);
   }
   function status() { if (net === self) { netOk = subs.some(([c]) => c.connected); } }
@@ -97,16 +96,16 @@ const cleanName = (n) => String(n ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u2
 
 function cleanPlayer(id, p) {
   const ans = {};
-  for (const [k, v] of Object.entries(p.ans || {})) if (QS[k] && Array.isArray(v) && v.every(Number.isFinite)) ans[k] = [v[0], v[1]];
+  for (const [k, v] of Object.entries(p.ans || {})) if (QS[k] && Array.isArray(v) && v.every(Number.isFinite)) ans[k] = [v[0]];
   return { id, n: cleanName(p.n) || 'Anonym', a: AVATARS.includes(p.a) ? p.a : '🪩', g: p.g, s: +p.s || 0, ans };
 }
 
-function onMsg(topic, text, retained) {
+function onMsg(topic, text) {
   if (topic === 's') {
     if (!text) { if (S && !isHost() && S.ph !== 'end') leave('Värden avslutade spelet.'); return; }
     let s; try { s = JSON.parse(text); } catch { return; }
     if (!s || !Number.isFinite(s.v) || typeof s.host !== 'string' || (S && s.v <= S.v)) return;
-    apply(s, retained);
+    apply(s);
   } else if (topic.startsWith('p/')) {
     const id = topic.slice(2);
     if (!/^[a-z0-9]{10}$/.test(id)) return;
@@ -127,17 +126,13 @@ function sendMe() {
 }
 
 /** Tar emot ett nyare läge, från värden eller från mig själv om jag är värd. */
-function apply(s, retained) {
+function apply(s) {
   const old = S, wasHost = isHost();
   S = s;
   if (wasHost && !isHost()) net.forget('s');
   if (wasHost !== isHost() && dlg.open) dlg.close(); // menyn ser olika ut för värd och spelare
   if (my && my.g !== S.g) { my = { g: S.g, ans: {} }; sendMe(); }
   const ny = !old || old.ph !== S.ph || old.i !== S.i || old.g !== S.g || wasHost !== isHost();
-  if (S.ph === 'q' && (!old || old.ph !== 'q' || old.i !== S.i || old.g !== S.g)) {
-    // Den som kommer in sent får bara den tid som är kvar.
-    qStart = Date.now() - (retained ? clamp(Date.now() - S.t0, 0, 1e6) : 0);
-  }
   save();
   ny ? render() : refresh();
 }
@@ -146,15 +141,15 @@ function apply(s, retained) {
 function setS(patch) {
   const s = { ...S, ...patch, v: S.v + 1 };
   net.pub('s', s);
-  apply(s, false);
+  apply(s);
 }
 
 const prick = (q, v) => Math.abs(v - q.a) <= q.step / 2 + 1e-9;
-function points(q, a, dur) {
+function points(q, a) {
   if (!a) return 0;
   const x = q.x2 ? 2 : 1;
   if (q.t === 'num') return prick(q, a[0]) ? 1000 * x : Math.round(1000 * x * Math.max(0, 1 - Math.abs(a[0] - q.a) / q.tol));
-  return a[0] === q.a ? Math.round((500 + 500 * (1 - clamp(a[1] / dur, 0, 1))) * x) : 0;
+  return a[0] === q.a ? 1000 * x : 0;
 }
 
 /** Räknar om allt från början varje gång, så sena svar kommer med. */
@@ -162,7 +157,7 @@ function scores(upTo) {
   const sc = {};
   for (const p of players()) {
     let tot = 0, last = 0;
-    if (p.g === S.g) for (let i = 0; i <= upTo; i++) tot += last = points(QS[i], p.ans[i], QS[i].d * 1000);
+    if (p.g === S.g) for (let i = 0; i <= upTo; i++) tot += last = points(QS[i], p.ans[i]);
     sc[p.id] = [tot, last];
   }
   return sc;
@@ -182,7 +177,7 @@ function next() {
 function ask(i) {
   const m = QS[i].m;
   if (m?.k === 'audio') play(m); // måste ske direkt i klicket, annars stoppar iPhone ljudet
-  setS({ ph: 'q', i, t0: Date.now() });
+  setS({ ph: 'q', i });
 }
 function finish() {
   const nm = {};
@@ -303,7 +298,7 @@ function start(spelar) {
   enter(rid(4, 'ABDEFHJKLMNPRTUVXY'));
   const g = rid(6, 'abcdefghjkmnpqrstuvwxyz');
   my = spelar ? { g, ans: {} } : null;
-  S = { v: 0, g, host: me.id, ph: 'lobby', i: 0, t0: 0, sc: {}, x: [] };
+  S = { v: 0, g, host: me.id, ph: 'lobby', i: 0, sc: {}, x: [] };
   if (my) sendMe();
   setS({});
   render();
@@ -365,8 +360,8 @@ function lobby() {
     !v && el('p', {}, 'Luta dig tillbaka. Det börjar när värden trycker på start.'));
 }
 
-function topp(text, tid) {
-  return el('div', { class: 'topp' }, el('span', {}, text), tid && el('div', { class: 'tid' }, el('i', { id: 'tid' })), tid && el('span', { class: 'sek-kvar', id: 'kvar' }),
+function topp(text) {
+  return el('div', { class: 'topp' }, el('span', {}, text),
     knapp('meny', '⋯', meny, { 'aria-label': 'Meny' }));
 }
 
@@ -396,11 +391,11 @@ function fråga() {
   const tät = q.m && q.m.k !== 'audio' && q.o?.every((o) => o.length <= 16) ? ' tva' : '';
   färg(ROUNDS[q.ri]);
   if (q.m?.k !== 'audio' || (spelas && spelas !== q.m)) stopp();
-  visa(topp(`${S.i + 1}/${QS.length}`, true), media(q.m), kredd(q.m), el('h2', {}, q.q),
+  visa(topp(`${S.i + 1}/${QS.length}`), media(q.m), kredd(q.m), el('h2', {}, q.q),
     !my ? (q.t === 'num' ? null : el('div', { class: 'val' + tät }, q.o.map((o, k) => el('div', { class: 'sv' }, el('b', {}, 'ABCD'[k]), el('span', {}, o)))))
       : q.t === 'num' ? nummer(q) : el('div', { class: 'val' + tät, id: 'val' }, q.o.map((o, k) => el('button', { type: 'button', on: { click: () => svara(k) } }, el('b', {}, 'ABCD'[k]), el('span', {}, o)))),
     el('p', { class: 'lage', id: 'lage', role: 'status' }));
-  låsning(); ljudläge(); tick();
+  låsning(); ljudläge();
 }
 function nummer(q) {
   const out = el('output', {}), r = el('input', { type: 'range', min: q.min, max: q.max, step: q.step, 'aria-label': 'Din gissning' });
@@ -415,17 +410,16 @@ function nummer(q) {
     knapp('pri', 'Lås in gissningen', () => svara(+r.value)), el('p', { class: 'lit' }, 'Dra i reglaget. Ju närmare, desto fler poäng.'));
   return box;
 }
-const tidKvar = () => QS[S.i].d * 1000 - (Date.now() - qStart);
 function svara(v) {
-  if (S.ph !== 'q' || my.ans[S.i] || tidKvar() <= 0) return;
-  my.ans[S.i] = [v, clamp(Date.now() - qStart, 0, QS[S.i].d * 1000)];
+  if (S.ph !== 'q' || my.ans[S.i]) return;
+  my.ans[S.i] = [v];
   sendMe(); save(); låsning(); refresh();
 }
 function låsning() {
   const box = $('#val'); if (!box) return;
-  const a = my.ans[S.i], stängt = !!a || tidKvar() <= 0;
+  const a = my.ans[S.i];
   document.body.classList.toggle('last', !!a);
-  box.querySelectorAll('button,input').forEach((b) => { b.disabled = stängt || (QS[S.i].t === 'num' && b.matches('.pri') && !box.dataset.rort); });
+  box.querySelectorAll('button,input').forEach((b) => { b.disabled = !!a || (QS[S.i].t === 'num' && b.matches('.pri') && !box.dataset.rort); });
   if (a && QS[S.i].t !== 'num') box.children[a[0]]?.classList.add('vald');
 }
 
@@ -453,8 +447,9 @@ function facit() {
 
 function slut() {
   färg(); document.body.classList.remove('last');
-  const r = rank(), p = (k) => r[k] && el('div', { class: 'p' + (k + 1) }, el('span', {}, r[k].a), r[k].n, el('small', {}, tal(r[k].t) + ' p'), el('i', {}, r[k].pl));
-  visa(topp('Slut!'), el('h1', { style: 'text-align:center' }, r[0] ? `Grattis ${r[0].n}!` : 'Slut!'),
+  const r = rank(), ettor = r.filter((x) => x.pl === 1).map((x) => x.n);
+  const p = (k) => r[k] && el('div', { class: 'p' + r[k].pl }, el('span', {}, r[k].a), r[k].n, el('small', {}, tal(r[k].t) + ' p'), el('i', {}, r[k].pl));
+  visa(topp('Slut!'), el('h1', { style: 'text-align:center' }, !r.length ? 'Slut!' : ettor.length > 3 ? 'Delad seger!' : `Grattis ${new Intl.ListFormat('sv').format(ettor)}!`),
     el('div', { class: 'pall' }, p(1) || el('span'), p(0) || el('span'), p(2) || el('span')), r.length > 3 && lista(99),
     el('h2', { style: 'text-align:center;margin-top:12px' }, kvarAvÅret()));
   konfetti();
@@ -505,26 +500,12 @@ function refresh() {
   }
   if (S.ph === 'q') {
     const n = pl.filter((p) => p.g === S.g && p.ans[S.i]).length, t = `${n} av ${pl.length} har svarat`;
-    const l = $('#lage'), ute = tidKvar() <= 0;
-    if (l) l.textContent = my?.ans[S.i] ? (n >= pl.length ? 'Alla har svarat!' : `Låst! ${t}`) : ute ? 'Tiden är ute!' : t;
+    const l = $('#lage');
+    if (l) l.textContent = my?.ans[S.i] ? (n >= pl.length ? 'Alla har svarat!' : `Låst! ${t}`) : t;
     if ($('#svarat')) $('#svarat').textContent = t;
-    if (isHost() && pl.length && n >= pl.length && !refresh.t) {
-      const k = S.i; refresh.t = setTimeout(() => { refresh.t = 0; if (isHost() && S.ph === 'q' && S.i === k) next(); }, 1200);
-    }
   }
   if (S.x?.includes(me.id) && !isHost()) leave('Värden tog bort dig från spelet.');
 }
-
-function tick() {
-  if (S?.ph !== 'q') return;
-  const kvar = tidKvar(), b = $('#tid'), k = $('#kvar');
-  if (b) b.style.transform = `scaleX(${clamp(kvar / (QS[S.i].d * 1000), 0, 1)})`;
-  if (k) { k.textContent = Math.max(0, Math.ceil(kvar / 1000)); k.classList.toggle('brått', kvar < 5500 && kvar > 0); }
-  if (kvar <= 0 && !tick.done) { tick.done = true; låsning(); refresh(); }
-  if (kvar > 0) tick.done = false;
-  if (isHost() && kvar < -1500) next();
-}
-setInterval(tick, 200);
 
 let nereSedan = 0;
 setInterval(() => {
@@ -563,7 +544,7 @@ addEventListener('hashchange', () => { if (koden() && koden() !== room) { if (ro
   if (g?.room && Date.now() - g.at < TTL * 1000 && (!koden() || koden() === g.room)) {
     enter(g.room);
     my = g.my;
-    if (g.S) { S = g.S; qStart = g.qStart; if (isHost()) net.pub('s', S); }
+    if (g.S) { S = g.S; if (isHost()) net.pub('s', S); }
     if (my) sendMe();
     S ? render() : väntar();
   } else hem();
